@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Watcher NMS\n"
-"POT-Creation-Date: 2026-11-23 11:50+0100\n"
+"POT-Creation-Date: 2026-11-29 11:17+0100\n"
 "PO-Revision-Date: 2026-08-26 13:19+0200\n"
 "Last-Translator: Martin Patočka <mapik@mapik.net>\n"
 "Language-Team: LANGUAGE <EMAIL@ADDRESS>\n"
@@ -1136,15 +1136,19 @@ msgstr "Plánované odstávky elektřiny"
 msgid "Our Devices Interfering with Radar"
 msgstr "Naše zařízení rušící radar"
 
+#: src/Dashboard/Card/RouterosVersionsCard.php:43
+msgid "RouterOS Versions"
+msgstr "Verze RouterOS"
+
 #: src/Dashboard/Card/StaleDeviceDataCard.php:43
 msgid "Devices with Stale Data"
 msgstr "Zařízení s neaktuálními údaji"
 
-#: src/Dashboard/Card/StatisticsCard.php:61
+#: src/Dashboard/Card/StatisticsCard.php:56
 msgid "Statistics"
 msgstr "Statistiky"
 
-#: src/Dashboard/Card/StatisticsCard.php:104 src/Model/Enum/LandingPage.php:39
+#: src/Dashboard/Card/StatisticsCard.php:98 src/Model/Enum/LandingPage.php:39
 #: templates/AccessPoints/index.php:38 templates/AccessPoints/map.php:21
 #: templates/AccessPoints/pinger.php:9
 #: templates/AccessPoints/utilization.php:48 templates/layout/default.php:139
@@ -1152,28 +1156,28 @@ msgstr "Statistiky"
 msgid "Access Points"
 msgstr "Přístupové body"
 
-#: src/Dashboard/Card/StatisticsCard.php:107
+#: src/Dashboard/Card/StatisticsCard.php:101
 msgid "Active"
 msgstr "Aktivní"
 
-#: src/Dashboard/Card/StatisticsCard.php:115
-#: src/Dashboard/Card/StatisticsCard.php:296
+#: src/Dashboard/Card/StatisticsCard.php:109
+#: src/Dashboard/Card/StatisticsCard.php:252
 msgid "Added"
 msgstr "Přidáno"
 
-#: src/Dashboard/Card/StatisticsCard.php:122
+#: src/Dashboard/Card/StatisticsCard.php:116
 #: templates/element/common/audit.php:95
 msgid "Archived"
 msgstr "Archivováno"
 
-#: src/Dashboard/Card/StatisticsCard.php:132 src/Model/Enum/LandingPage.php:43
+#: src/Dashboard/Card/StatisticsCard.php:126 src/Model/Enum/LandingPage.php:43
 #: templates/AccessPoints/view.php:110 templates/RouterosDevices/export.php:26
 #: templates/RouterosDevices/index.php:43 templates/layout/default.php:177
 #: templates/layout/default.php:368
 msgid "RouterOS Devices"
 msgstr "Zařízení RouterOS"
 
-#: src/Dashboard/Card/StatisticsCard.php:135
+#: src/Dashboard/Card/StatisticsCard.php:129
 msgid "Reporting"
 msgstr "Hlásí se"
 
@@ -1198,7 +1202,7 @@ msgstr "Rádiové jednotky"
 msgid "Radio Links"
 msgstr "Rádiové spoje"
 
-#: src/Dashboard/Card/StatisticsCard.php:288
+#: src/Dashboard/Card/StatisticsCard.php:244
 msgid "On Record"
 msgstr "V evidenci"
 
@@ -3480,7 +3484,7 @@ msgid "Radar Interferences"
 msgstr "Rušení radarů"
 
 #: templates/RadarInterferences/devices.php:13
-#: templates/element/Dashboard/statistics.php:53
+#: templates/element/Dashboard/routeros_versions.php:18
 msgid "Devices"
 msgstr "Zařízení"
 
@@ -3867,7 +3871,7 @@ msgstr "Název desky"
 
 #: templates/RouterosDevices/export.php:39
 #: templates/RouterosDevices/view.php:128
-#: templates/element/Dashboard/statistics.php:52
+#: templates/element/Dashboard/routeros_versions.php:17
 #: templates/element/RouterosDevices/related.php:34
 msgid "Software Version"
 msgstr "Verze softwaru"
@@ -4192,6 +4196,24 @@ msgstr "Dotčené zákaznické přípojky"
 msgid "No device of ours is reported as interfering."
 msgstr "Žádné z našich zařízení nebylo nahlášeno jako zdroj rušení."
 
+#: templates/element/Dashboard/routeros_versions.php:11
+msgid "No device has been written to within {0}."
+msgstr "Za posledních {0} se do žádného zařízení nic nezapsalo."
+
+#: templates/element/Dashboard/routeros_versions.php:13
+msgid "Only the devices the agent has written to within {0} are counted."
+msgstr ""
+"Počítají se jen zařízení, do kterých agent zapsal během posledních {0}."
+
+#: templates/element/Dashboard/routeros_versions.php:30
+msgid "Other Versions"
+msgstr "Ostatní verze"
+
+#: templates/element/Dashboard/routeros_versions.php:24
+msgctxt "software version"
+msgid "Unknown"
+msgstr "Neznámá"
+
 #: templates/element/Dashboard/stale_device_data.php:12
 msgid "Every device has been written to recently."
 msgstr "Na každé zařízení se v poslední době něco zapsalo."
@@ -4200,18 +4222,9 @@ msgstr "Na každé zařízení se v poslední době něco zapsalo."
 msgid "Nothing has been written for these in {0}."
 msgstr "Za posledních {0} se u nich nic nezapsalo."
 
-#: templates/element/Dashboard/statistics.php:44
+#: templates/element/Dashboard/statistics.php:43
 msgid "A device reports when the agent has written to it within {0}."
 msgstr "Zařízení se hlásí, když do něj agent zapsal během posledních {0}."
-
-#: templates/element/Dashboard/statistics.php:65
-msgid "Other Versions"
-msgstr "Ostatní verze"
-
-#: templates/element/Dashboard/statistics.php:59
-msgctxt "software version"
-msgid "Unknown"
-msgstr "Neznámá"
 
 #: templates/element/Settings/FormFields.php:34
 #: templates/element/Settings/FormFields.php:51

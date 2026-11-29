@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
-"POT-Creation-Date: 2026-11-23 11:50+0100\n"
+"POT-Creation-Date: 2026-11-29 11:17+0100\n"
 "PO-Revision-Date: YYYY-mm-DD HH:MM+ZZZZ\n"
 "Last-Translator: NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <EMAIL@ADDRESS>\n"
@@ -1098,15 +1098,19 @@ msgstr ""
 msgid "Our Devices Interfering with Radar"
 msgstr ""
 
+#: ./src/Dashboard/Card/RouterosVersionsCard.php:43
+msgid "RouterOS Versions"
+msgstr ""
+
 #: ./src/Dashboard/Card/StaleDeviceDataCard.php:43
 msgid "Devices with Stale Data"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:61
+#: ./src/Dashboard/Card/StatisticsCard.php:56
 msgid "Statistics"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:104
+#: ./src/Dashboard/Card/StatisticsCard.php:98
 #: ./src/Model/Enum/LandingPage.php:39
 #: ./templates/AccessPoints/index.php:38
 #: ./templates/AccessPoints/map.php:21
@@ -1117,21 +1121,21 @@ msgstr ""
 msgid "Access Points"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:107
+#: ./src/Dashboard/Card/StatisticsCard.php:101
 msgid "Active"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:115
-#: ./src/Dashboard/Card/StatisticsCard.php:296
+#: ./src/Dashboard/Card/StatisticsCard.php:109
+#: ./src/Dashboard/Card/StatisticsCard.php:252
 msgid "Added"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:122
+#: ./src/Dashboard/Card/StatisticsCard.php:116
 #: ./templates/element/common/audit.php:95
 msgid "Archived"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:132
+#: ./src/Dashboard/Card/StatisticsCard.php:126
 #: ./src/Model/Enum/LandingPage.php:43
 #: ./templates/AccessPoints/view.php:110
 #: ./templates/RouterosDevices/export.php:26
@@ -1141,7 +1145,7 @@ msgstr ""
 msgid "RouterOS Devices"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:135
+#: ./src/Dashboard/Card/StatisticsCard.php:129
 msgid "Reporting"
 msgstr ""
 
@@ -1171,7 +1175,7 @@ msgstr ""
 msgid "Radio Links"
 msgstr ""
 
-#: ./src/Dashboard/Card/StatisticsCard.php:288
+#: ./src/Dashboard/Card/StatisticsCard.php:244
 msgid "On Record"
 msgstr ""
 
@@ -3727,7 +3731,7 @@ msgid "Radar Interferences"
 msgstr ""
 
 #: ./templates/RadarInterferences/devices.php:13
-#: ./templates/element/Dashboard/statistics.php:53
+#: ./templates/element/Dashboard/routeros_versions.php:18
 msgid "Devices"
 msgstr ""
 
@@ -4150,7 +4154,7 @@ msgstr ""
 
 #: ./templates/RouterosDevices/export.php:39
 #: ./templates/RouterosDevices/view.php:128
-#: ./templates/element/Dashboard/statistics.php:52
+#: ./templates/element/Dashboard/routeros_versions.php:17
 #: ./templates/element/RouterosDevices/related.php:34
 msgid "Software Version"
 msgstr ""
@@ -4478,6 +4482,23 @@ msgstr ""
 msgid "No device of ours is reported as interfering."
 msgstr ""
 
+#: ./templates/element/Dashboard/routeros_versions.php:11
+msgid "No device has been written to within {0}."
+msgstr ""
+
+#: ./templates/element/Dashboard/routeros_versions.php:13
+msgid "Only the devices the agent has written to within {0} are counted."
+msgstr ""
+
+#: ./templates/element/Dashboard/routeros_versions.php:30
+msgid "Other Versions"
+msgstr ""
+
+#: ./templates/element/Dashboard/routeros_versions.php:24
+msgctxt "software version"
+msgid "Unknown"
+msgstr ""
+
 #: ./templates/element/Dashboard/stale_device_data.php:12
 msgid "Every device has been written to recently."
 msgstr ""
@@ -4486,17 +4507,8 @@ msgstr ""
 msgid "Nothing has been written for these in {0}."
 msgstr ""
 
-#: ./templates/element/Dashboard/statistics.php:44
+#: ./templates/element/Dashboard/statistics.php:43
 msgid "A device reports when the agent has written to it within {0}."
-msgstr ""
-
-#: ./templates/element/Dashboard/statistics.php:65
-msgid "Other Versions"
-msgstr ""
-
-#: ./templates/element/Dashboard/statistics.php:59
-msgctxt "software version"
-msgid "Unknown"
 msgstr ""
 
 #: ./templates/element/Settings/FormFields.php:34
