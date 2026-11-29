@@ -210,12 +210,12 @@ class DashboardStatisticsTest extends TestCase
     }
 
     /**
-     * The software the reporting devices run, the most common first and the rest together.
+     * Where every version fits on the card, each is named and nothing is left to count together.
      *
      * @return void
      * @link \App\Dashboard\Card\RouterosVersionsCard::data()
      */
-    public function testTheMostCommonVersionsAreNamed(): void
+    public function testEveryVersionIsNamedWhereTheyFit(): void
     {
         $this->assertSame(
             [
@@ -225,9 +225,52 @@ class DashboardStatisticsTest extends TestCase
                     ['version' => '7.16', 'devices' => 1],
                     ['version' => '7.2', 'devices' => 1],
                     ['version' => '7.3', 'devices' => 1],
+                    ['version' => '7.4', 'devices' => 1],
+                    ['version' => null, 'devices' => 1],
                 ],
-                // 7.4 and the one that never said
-                'others' => 2,
+                'others' => 0,
+            ],
+            $this->cardData('routeros_versions')['versions'],
+        );
+        $this->assertResponseNotContains('Other Versions');
+    }
+
+    /**
+     * The software the reporting devices run, the most common first and the rest together.
+     *
+     * @return void
+     * @link \App\Dashboard\Card\RouterosVersionsCard::data()
+     */
+    public function testTheMostCommonVersionsAreNamed(): void
+    {
+        // four more versions than fit, with the one that never said already there
+        $this->insert('routeros_devices', array_map(
+            fn(int $i, string $version): array => [
+                'id' => sprintf('d%07d-0000-4000-8000-%012d', $i, $i),
+                'created' => '2025-01-01 09:00:00',
+                'modified' => '2026-11-12 10:00:00',
+                'software_version' => $version,
+            ],
+            [10, 11, 12, 13],
+            ['7.5', '7.6', '7.7', '7.8'],
+        ));
+
+        $this->assertSame(
+            [
+                'shown' => [
+                    ['version' => '7.23.5', 'devices' => 2],
+                    ['version' => '7.1', 'devices' => 1],
+                    ['version' => '7.16', 'devices' => 1],
+                    ['version' => '7.2', 'devices' => 1],
+                    ['version' => '7.3', 'devices' => 1],
+                    ['version' => '7.4', 'devices' => 1],
+                    ['version' => '7.5', 'devices' => 1],
+                    ['version' => '7.6', 'devices' => 1],
+                    ['version' => '7.7', 'devices' => 1],
+                    ['version' => '7.8', 'devices' => 1],
+                ],
+                // the one that never said
+                'others' => 1,
             ],
             $this->cardData('routeros_versions')['versions'],
         );

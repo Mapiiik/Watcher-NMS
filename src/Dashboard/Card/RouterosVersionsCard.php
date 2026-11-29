@@ -13,15 +13,11 @@ use Override;
  * The software the devices run, the most common first.
  *
  * Only the devices that report are counted, as what the others ran is only as true as their
- * last reading.
+ * last reading. As many versions are named as any other card lists rows, the rest are counted
+ * together.
  */
 class RouterosVersionsCard extends AbstractDashboardCard
 {
-    /**
-     * How many software versions are named before the rest are counted together.
-     */
-    private const VERSIONS_SHOWN = 5;
-
     /**
      * @param \App\Model\Table\RouterosDevicesTable $devices RouterOS devices table.
      */
@@ -98,7 +94,7 @@ class RouterosVersionsCard extends AbstractDashboardCard
             ->select(['version' => 'RouterosDevices.software_version', 'devices' => $query->func()->count('*')])
             ->groupBy(['RouterosDevices.software_version'])
             ->orderBy(['devices' => 'DESC', 'version' => 'ASC'])
-            ->limit(self::VERSIONS_SHOWN)
+            ->limit($this->maximumRows())
             ->all()
             ->toList();
 
