@@ -11,6 +11,7 @@ use App\Dashboard\Card\CRM\UnassignedTasksCard as CrmUnassignedTasksCard;
 use App\Dashboard\Card\ElectricityMeterReadingsCard;
 use App\Dashboard\Card\PowerOutagesCard;
 use App\Dashboard\Card\RadarInterferencesCard;
+use App\Dashboard\Card\RouterosVersionsCard;
 use App\Dashboard\Card\StaleDeviceDataCard;
 use App\Dashboard\Card\StatisticsCard;
 use App\Model\Table\AccessPointPowerOutagesTable;
@@ -100,6 +101,7 @@ final class DashboardCardRegistry implements CardRegistryInterface
                 $radio_units,
                 $radio_links,
             ),
+            'routeros_versions' => fn(): DashboardCardInterface => new RouterosVersionsCard($devices),
         ];
     }
 

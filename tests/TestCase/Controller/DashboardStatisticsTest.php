@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Dashboard\Card\RouterosVersionsCard;
 use App\Dashboard\Card\StatisticsCard;
 use App\Test\Traits\ControllerTestTrait;
 use Cake\Chronos\Chronos;
@@ -12,12 +13,13 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * The statistics card, counted over an inventory built for it.
+ * The statistics cards, counted over an inventory built for them.
  *
  * Kept apart from the rest of the dashboard's tests because these add masts, devices and radios
  * dated around the stopped clock, which the counts there would then have to step around.
  */
 #[CoversClass(StatisticsCard::class)]
+#[CoversClass(RouterosVersionsCard::class)]
 class DashboardStatisticsTest extends TestCase
 {
     use ControllerTestTrait;
@@ -149,15 +151,16 @@ class DashboardStatisticsTest extends TestCase
     /**
      * The card as the dashboard fetched it.
      *
+     * @param string $id The card.
      * @return array<string, mixed>
      */
-    private function cardData(): array
+    private function cardData(string $id = 'statistics'): array
     {
         $this->login('network-technician');
-        $this->get('/dashboard/card/statistics');
+        $this->get('/dashboard/card/' . $id);
         $this->assertResponseOk();
 
-        /** @var \App\Dashboard\Card\StatisticsCard $card */
+        /** @var \Dashboard\Card\DashboardCardInterface $card */
         $card = $this->viewVariable('card');
 
         return $card->data();
@@ -210,7 +213,7 @@ class DashboardStatisticsTest extends TestCase
      * The software the reporting devices run, the most common first and the rest together.
      *
      * @return void
-     * @link \App\Dashboard\Card\StatisticsCard::data()
+     * @link \App\Dashboard\Card\RouterosVersionsCard::data()
      */
     public function testTheMostCommonVersionsAreNamed(): void
     {
@@ -226,9 +229,36 @@ class DashboardStatisticsTest extends TestCase
                 // 7.4 and the one that never said
                 'others' => 2,
             ],
-            $this->cardData()['versions'],
+            $this->cardData('routeros_versions')['versions'],
         );
         $this->assertResponseContains('Other Versions');
+    }
+
+    /**
+     * Where no device reports, there is no software to name.
+     *
+     * @return void
+     * @link \App\Dashboard\Card\RouterosVersionsCard::data()
+     */
+    public function testNoVersionsAreNamedWhereNoDeviceReports(): void
+    {
+        $this->getTableLocator()->get('RouterosDevices')->updateAll(['modified' => '2021-01-01 09:00:00'], []);
+
+        $this->assertSame(['shown' => [], 'others' => 0], $this->cardData('routeros_versions')['versions']);
+        $this->assertResponseContains('No device has been written to within');
+        $this->assertResponseNotContains('Software Version');
+    }
+
+    /**
+     * The software has a card of its own, so the month's figures do not run on into it.
+     *
+     * @return void
+     * @link \App\Dashboard\Card\StatisticsCard::data()
+     */
+    public function testTheStatisticsLeaveTheVersionsOut(): void
+    {
+        $this->assertArrayNotHasKey('versions', $this->cardData());
+        $this->assertResponseNotContains('Software Version');
     }
 
     /**

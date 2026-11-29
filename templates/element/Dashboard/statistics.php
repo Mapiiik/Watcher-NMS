@@ -1,12 +1,11 @@
 <?php
 /**
- * This month and the last, side by side, and the software the devices run.
+ * This month and the last, side by side.
  *
  * @var \App\View\AppView $this
  * @var list<\Cake\I18n\DateTime> $months
  * @var \App\Model\Enum\MaximumAge $maximum_age
  * @var list<array{title: string, rows: list<array{title: string, values: list<int|null>, urls?: list<array<string|int, mixed>>}>}> $groups
- * @var array{shown: list<array{version: string|null, devices: int}>, others: int} $versions
  */
 ?>
 <table class="dashboard-table">
@@ -43,29 +42,3 @@
 <p class="dashboard-hint">
     <?= __('A device reports when the agent has written to it within {0}.', $maximum_age->label()) ?>
 </p>
-
-<?php if ($versions['shown'] !== []) : ?>
-    <hr>
-    <table class="dashboard-table">
-        <thead>
-            <tr>
-                <th><?= __('Software Version') ?></th>
-                <th><?= __('Devices') ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($versions['shown'] as $version) : ?>
-                <tr>
-                    <td><?= h($version['version'] ?? __x('software version', 'Unknown')) ?></td>
-                    <td><?= $this->Number->format($version['devices']) ?></td>
-                </tr>
-            <?php endforeach ?>
-            <?php if ($versions['others'] > 0) : ?>
-                <tr>
-                    <td><?= __('Other Versions') ?></td>
-                    <td><?= $this->Number->format($versions['others']) ?></td>
-                </tr>
-            <?php endif ?>
-        </tbody>
-    </table>
-<?php endif ?>

@@ -25,11 +25,6 @@ use Override;
 class StatisticsCard extends AbstractDashboardCard
 {
     /**
-     * How many software versions are named before the rest are counted together.
-     */
-    private const VERSIONS_SHOWN = 5;
-
-    /**
      * @param \App\Model\Table\AccessPointsTable $accessPoints Access points table.
      * @param \App\Model\Table\RouterosDevicesTable $devices RouterOS devices table.
      * @param \App\Model\Table\RadioUnitsTable $radioUnits Radio units table.
@@ -94,7 +89,6 @@ class StatisticsCard extends AbstractDashboardCard
 
         $accessPoints = ['controller' => 'AccessPoints', 'action' => 'index', 'access_point_id' => false];
         $devices = ['controller' => 'RouterosDevices', 'action' => 'index', 'access_point_id' => false];
-        $reporting = $this->devices->find()->where($this->reporting($maximumAge))->count();
 
         return [
             'months' => [$thisMonth, $lastMonth],
@@ -133,7 +127,13 @@ class StatisticsCard extends AbstractDashboardCard
                     'rows' => [
                         [
                             'title' => __('Reporting'),
-                            'values' => [$reporting, null],
+                            'values' => [
+                                $this->devices
+                                    ->find()
+                                    ->where(['RouterosDevices.modified >' => $maximumAge->since()])
+                                    ->count(),
+                                null,
+                            ],
                             'urls' => [$devices],
                         ],
                         [
@@ -167,50 +167,6 @@ class StatisticsCard extends AbstractDashboardCard
                     'access_point_id' => false,
                 ]),
             ],
-            'versions' => $this->versions($maximumAge, $reporting),
-        ];
-    }
-
-    /**
-     * The devices the agents have written to lately, the way the device listing reads it.
-     *
-     * @param \App\Model\Enum\MaximumAge $maximumAge How old a reading may be.
-     * @return array<string, mixed>
-     */
-    private function reporting(MaximumAge $maximumAge): array
-    {
-        return ['RouterosDevices.modified >' => $maximumAge->since()];
-    }
-
-    /**
-     * The software the reporting devices run, the most common first, and how many run anything
-     * else.
-     *
-     * @param \App\Model\Enum\MaximumAge $maximumAge How old a reading may be.
-     * @param int $reporting How many devices report.
-     * @return array{shown: list<array{version: string|null, devices: int}>, others: int}
-     */
-    private function versions(MaximumAge $maximumAge, int $reporting): array
-    {
-        $query = $this->devices->unhydratedFind()->where($this->reporting($maximumAge));
-
-        /** @var list<array{version: string|null, devices: int|string}> $rows */
-        $rows = $query
-            ->select(['version' => 'RouterosDevices.software_version', 'devices' => $query->func()->count('*')])
-            ->groupBy(['RouterosDevices.software_version'])
-            ->orderBy(['devices' => 'DESC', 'version' => 'ASC'])
-            ->limit(self::VERSIONS_SHOWN)
-            ->all()
-            ->toList();
-
-        $shown = array_map(
-            fn(array $row): array => ['version' => $row['version'], 'devices' => (int)$row['devices']],
-            $rows,
-        );
-
-        return [
-            'shown' => $shown,
-            'others' => $reporting - array_sum(array_column($shown, 'devices')),
         ];
     }
 

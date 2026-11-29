@@ -305,6 +305,7 @@ class DashboardControllerTest extends TestCase
             $this->assertContains('radar_interferences', $ids, $role);
             $this->assertContains('electricity_meter_readings', $ids, $role);
             $this->assertContains('statistics', $ids, $role);
+            $this->assertContains('routeros_versions', $ids, $role);
         }
     }
 
@@ -358,6 +359,7 @@ class DashboardControllerTest extends TestCase
             ['power_outages'],
             ['scheduler'],
             ['statistics'],
+            ['routeros_versions'],
         ];
     }
 
