@@ -90,6 +90,8 @@ final class DashboardCardRegistry implements CardRegistryInterface
         $this->factories += $taskCards;
         $this->factories += [
             'stale_device_data' => fn(): DashboardCardInterface => new StaleDeviceDataCard($devices),
+            // beside the devices that went quiet, as both are about what the devices report
+            'routeros_versions' => fn(): DashboardCardInterface => new RouterosVersionsCard($devices),
             'electricity_meter_readings' =>
                 fn(): DashboardCardInterface => new ElectricityMeterReadingsCard($access_points),
             'radar_interferences' => fn(): DashboardCardInterface => new RadarInterferencesCard($interferences),
@@ -101,7 +103,6 @@ final class DashboardCardRegistry implements CardRegistryInterface
                 $radio_units,
                 $radio_links,
             ),
-            'routeros_versions' => fn(): DashboardCardInterface => new RouterosVersionsCard($devices),
         ];
     }
 
