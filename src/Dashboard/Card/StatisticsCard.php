@@ -15,7 +15,7 @@ use Dashboard\Card\AbstractDashboardCard;
 use Override;
 
 /**
- * What this month and the last did to the network on record: masts, devices, radios.
+ * What the last month and this one did to the network on record: masts, devices, radios.
  *
  * Where the inventory keeps no history, the month before is worked out from when a record was
  * added, and archived where it can be. A mast archived and restored since then counts as never
@@ -91,7 +91,7 @@ class StatisticsCard extends AbstractDashboardCard
         $devices = ['controller' => 'RouterosDevices', 'action' => 'index', 'access_point_id' => false];
 
         return [
-            'months' => [$thisMonth, $lastMonth],
+            'months' => [$lastMonth, $thisMonth],
             'maximum_age' => $maximumAge,
             'groups' => [
                 [
@@ -100,25 +100,25 @@ class StatisticsCard extends AbstractDashboardCard
                         [
                             'title' => __('Active'),
                             'values' => [
-                                $this->accessPoints->find('active')->count(),
                                 $this->activeAccessPointsAt($thisMonth),
+                                $this->accessPoints->find('active')->count(),
                             ],
-                            'urls' => [$accessPoints],
+                            'urls' => [1 => $accessPoints],
                         ],
                         [
                             'title' => __('Added'),
                             'values' => [
-                                $this->addedBetween($this->accessPoints, $thisMonth, $nextMonth),
                                 $this->addedBetween($this->accessPoints, $lastMonth, $thisMonth),
+                                $this->addedBetween($this->accessPoints, $thisMonth, $nextMonth),
                             ],
                         ],
                         [
                             'title' => __('Archived'),
                             'values' => [
-                                $this->archivedBetween($thisMonth, $nextMonth),
                                 $this->archivedBetween($lastMonth, $thisMonth),
+                                $this->archivedBetween($thisMonth, $nextMonth),
                             ],
-                            'urls' => [$accessPoints + [0 => 'archived']],
+                            'urls' => [1 => $accessPoints + [0 => 'archived']],
                         ],
                     ],
                 ],
@@ -128,30 +128,30 @@ class StatisticsCard extends AbstractDashboardCard
                         [
                             'title' => __('Reporting'),
                             'values' => [
+                                null,
                                 $this->devices
                                     ->find()
                                     ->where(['RouterosDevices.modified >' => $maximumAge->since()])
                                     ->count(),
-                                null,
                             ],
-                            'urls' => [$devices],
+                            'urls' => [1 => $devices],
                         ],
                         [
                             'title' => __('Not Reporting'),
                             'values' => [
+                                null,
                                 $this->devices
                                     ->find()
                                     ->where(['RouterosDevices.modified <=' => $maximumAge->since()])
                                     ->count(),
-                                null,
                             ],
-                            'urls' => [$devices + ['?' => ['stale' => 1]]],
+                            'urls' => [1 => $devices + ['?' => ['stale' => 1]]],
                         ],
                         [
                             'title' => __('Seen for the First Time'),
                             'values' => [
-                                $this->addedBetween($this->devices, $thisMonth, $nextMonth),
                                 $this->addedBetween($this->devices, $lastMonth, $thisMonth),
+                                $this->addedBetween($this->devices, $thisMonth, $nextMonth),
                             ],
                         ],
                     ],
@@ -243,16 +243,16 @@ class StatisticsCard extends AbstractDashboardCard
                 [
                     'title' => __('On Record'),
                     'values' => [
-                        $table->find()->count(),
                         $table->find()->where($this->existingAt($table->getAlias(), $thisMonth))->count(),
+                        $table->find()->count(),
                     ],
-                    'urls' => [$url],
+                    'urls' => [1 => $url],
                 ],
                 [
                     'title' => __('Added'),
                     'values' => [
-                        $this->addedBetween($table, $thisMonth, $nextMonth),
                         $this->addedBetween($table, $lastMonth, $thisMonth),
+                        $this->addedBetween($table, $thisMonth, $nextMonth),
                     ],
                 ],
             ],

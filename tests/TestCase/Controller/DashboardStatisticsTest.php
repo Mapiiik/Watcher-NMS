@@ -167,12 +167,12 @@ class DashboardStatisticsTest extends TestCase
     }
 
     /**
-     * This month and the one before, each group by its rows.
+     * The month before and this one, in the order they went, each group by its rows.
      *
      * @return void
      * @link \App\Dashboard\Card\StatisticsCard::data()
      */
-    public function testThisMonthAndTheOneBeforeAreCounted(): void
+    public function testTheMonthBeforeAndThisOneAreCounted(): void
     {
         $figures = [];
         foreach ($this->cardData()['groups'] as $group) {
@@ -184,29 +184,28 @@ class DashboardStatisticsTest extends TestCase
         $this->assertSame(
             [
                 'Access Points' => [
-                    'Active' => [4, 3],
-                    'Added' => [2, 1],
+                    'Active' => [3, 4],
+                    'Added' => [1, 2],
                     'Archived' => [1, 1],
                 ],
                 // whether a device reported last month is not on record
                 'RouterOS Devices' => [
-                    'Reporting' => [8, null],
-                    'Not Reporting' => [1, null],
+                    'Reporting' => [null, 8],
+                    'Not Reporting' => [null, 1],
                     'Seen for the First Time' => [1, 1],
                 ],
                 'Radio Units' => [
-                    'On Record' => [2, 1],
-                    'Added' => [1, 0],
+                    'On Record' => [1, 2],
+                    'Added' => [0, 1],
                 ],
                 'Radio Links' => [
                     'On Record' => [2, 2],
-                    'Added' => [0, 1],
+                    'Added' => [1, 0],
                 ],
             ],
             $figures,
         );
-        $this->assertResponseContains('November 2026');
-        $this->assertResponseContains('October 2026');
+        $this->assertResponseRegExp('/October 2026.*November 2026/s');
     }
 
     /**
@@ -305,14 +304,24 @@ class DashboardStatisticsTest extends TestCase
     }
 
     /**
-     * The numbers of now lead to the listings that show them.
+     * The numbers of now lead to the listings that show them, and those of the month before
+     * nowhere, as no listing shows what was then.
      *
      * @return void
      * @link \App\Dashboard\Card\StatisticsCard::data()
      */
     public function testTheNumbersLeadToTheListings(): void
     {
-        $this->cardData();
+        $data = $this->cardData();
+
+        $now = array_key_last($data['months']);
+        foreach ($data['groups'] as $group) {
+            foreach ($group['rows'] as $row) {
+                if (isset($row['urls'])) {
+                    $this->assertSame([$now], array_keys($row['urls']), $group['title'] . ' ' . $row['title']);
+                }
+            }
+        }
 
         $this->assertResponseContains('href="/access-points"');
         $this->assertResponseContains('href="/access-points/index/archived"');

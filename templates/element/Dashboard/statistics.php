@@ -1,11 +1,11 @@
 <?php
 /**
- * This month and the last, side by side.
+ * The last month and this one, side by side.
  *
  * @var \App\View\AppView $this
  * @var list<\Cake\I18n\DateTime> $months
  * @var \App\Model\Enum\MaximumAge $maximum_age
- * @var list<array{title: string, rows: list<array{title: string, values: list<int|null>, urls?: list<array<string|int, mixed>>}>}> $groups
+ * @var list<array{title: string, rows: list<array{title: string, values: list<int|null>, urls?: array<int, array<string|int, mixed>>}>}> $groups
  */
 ?>
 <table class="dashboard-table">
