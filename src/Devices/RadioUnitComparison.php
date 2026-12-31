@@ -107,21 +107,32 @@ final class RadioUnitComparison
      */
     public function query(array $conditions = []): SelectQuery
     {
-        $radioUnits = $this->fetchTable(RadioUnitsTable::class);
-
         /** @var \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query */
-        $query = $radioUnits
-            ->find()
-            ->contain([
-                'AccessPoints',
-                // The other place a unit may stand, so that the listing says where every unit is
-                // and not only the ones on a mast of ours.
-                'CustomerConnections',
-                'RadioLinks',
-                'RadioUnitTypes' => [
-                    'RadioUnitBands',
-                ],
-            ]);
+        $query = $this->fetchTable(RadioUnitsTable::class)->find();
+
+        return $this->buildComparison($query, $conditions);
+    }
+
+    /**
+     * Put the comparison into a query, whether it reads entities or arrays.
+     *
+     * @template TRow of \Cake\Datasource\EntityInterface|array<string, mixed>
+     * @param \Cake\ORM\Query\SelectQuery<TRow> $query The query to put it into.
+     * @param array<mixed> $conditions What to narrow it down to.
+     * @return \Cake\ORM\Query\SelectQuery<TRow>
+     */
+    private function buildComparison(SelectQuery $query, array $conditions): SelectQuery
+    {
+        $query->contain([
+            'AccessPoints',
+            // The other place a unit may stand, so that the listing says where every unit is
+            // and not only the ones on a mast of ours.
+            'CustomerConnections',
+            'RadioLinks',
+            'RadioUnitTypes' => [
+                'RadioUnitBands',
+            ],
+        ]);
 
         // The serial number is compared case-insensitively: it is typed in on the unit and read
         // over SNMP on the device, and a difference of case is not a different unit.
@@ -175,13 +186,15 @@ final class RadioUnitComparison
      */
     public function summary(array $conditions = []): array
     {
-        $query = $this->query($conditions);
+        $query = $this->buildComparison(
+            $this->fetchTable(RadioUnitsTable::class)->unhydratedFind(),
+            $conditions,
+        );
 
         /** @var iterable<array<string, string>> $rows */
         $rows = $query
             ->disableAutoFields()
             ->select($this->checks($query), true)
-            ->disableHydration()
             ->all();
 
         $summary = array_fill_keys(self::checkedFields(), []);
@@ -198,7 +211,7 @@ final class RadioUnitComparison
     /**
      * The condition that keeps only the units something disagrees about.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     public function differences(SelectQuery $query): ExpressionInterface
@@ -216,7 +229,7 @@ final class RadioUnitComparison
      * a unit whose device was never registered, or whose serial number is written down wrongly on
      * one side or the other; on the bands it does not read, it is all of them.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     public function withoutDevice(SelectQuery $query): ExpressionInterface
@@ -227,7 +240,7 @@ final class RadioUnitComparison
     /**
      * The verdict of each checked field, keyed by the name the listing reads it under.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build them for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build them for.
      * @return array<string, \Cake\Database\ExpressionInterface>
      */
     private function checks(SelectQuery $query): array
@@ -245,7 +258,7 @@ final class RadioUnitComparison
      * Every verdict opens with this and the filter reads the same thing, so it is written once:
      * what counts as having a device is one question, however many answers lean on it.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function hasNoDevice(SelectQuery $query): ExpressionInterface
@@ -339,7 +352,7 @@ final class RadioUnitComparison
      * particular one is the question worth answering; it is the difference between 22 units the
      * device does not know about and 82 rows most of which are right.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function ipAddressCheck(SelectQuery $query): ExpressionInterface
@@ -374,7 +387,7 @@ final class RadioUnitComparison
     /**
      * Whether the MAC address recorded for the unit is the one its radio reports.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function macAddressCheck(SelectQuery $query): ExpressionInterface
@@ -404,7 +417,7 @@ final class RadioUnitComparison
      * moves off the one it was installed on - which is why the overview reports it and does not
      * correct it.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function frequencyCheck(SelectQuery $query): ExpressionInterface

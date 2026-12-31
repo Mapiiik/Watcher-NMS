@@ -67,19 +67,30 @@ final class DeviceRadioComparison
      */
     public function query(array $conditions = []): SelectQuery
     {
-        $interfaces = $this->fetchTable(RouterosDeviceInterfacesTable::class);
-
         /** @var \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RouterosDeviceInterface> $query */
-        $query = $interfaces
-            ->find()
-            ->contain([
-                'RouterosDevices' => [
-                    'AccessPoints',
-                    // The other place a device may stand, so that the listing says where every
-                    // radio is and not only the ones on a mast of ours.
-                    'CustomerConnections',
-                ],
-            ]);
+        $query = $this->fetchTable(RouterosDeviceInterfacesTable::class)->find();
+
+        return $this->buildComparison($query, $conditions);
+    }
+
+    /**
+     * Put the comparison into a query, whether it reads entities or arrays.
+     *
+     * @template TRow of \Cake\Datasource\EntityInterface|array<string, mixed>
+     * @param \Cake\ORM\Query\SelectQuery<TRow> $query The query to put it into.
+     * @param array<mixed> $conditions What to narrow it down to.
+     * @return \Cake\ORM\Query\SelectQuery<TRow>
+     */
+    private function buildComparison(SelectQuery $query, array $conditions): SelectQuery
+    {
+        $query->contain([
+            'RouterosDevices' => [
+                'AccessPoints',
+                // The other place a device may stand, so that the listing says where every
+                // radio is and not only the ones on a mast of ours.
+                'CustomerConnections',
+            ],
+        ]);
 
         $query->getSelectTypeMap()->addDefaults([
             'read' => 'datetime',
@@ -122,13 +133,15 @@ final class DeviceRadioComparison
      */
     public function summary(array $conditions = []): array
     {
-        $query = $this->query($conditions);
+        $query = $this->buildComparison(
+            $this->fetchTable(RouterosDeviceInterfacesTable::class)->unhydratedFind(),
+            $conditions,
+        );
 
         /** @var iterable<array<string, string>> $rows */
         $rows = $query
             ->disableAutoFields()
             ->select(['radio_unit_check' => $this->radioUnitCheck($query)], true)
-            ->disableHydration()
             ->all();
 
         $summary = [];
@@ -143,7 +156,7 @@ final class DeviceRadioComparison
     /**
      * The condition that keeps only the radios nothing records.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RouterosDeviceInterface> $query Query
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query
      *   to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
@@ -239,7 +252,7 @@ final class DeviceRadioComparison
     /**
      * Whether anything records this radio.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RouterosDeviceInterface> $query Query
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query
      *   to build it for.
      * @return \Cake\Database\ExpressionInterface
      */

@@ -285,7 +285,7 @@ final class AddressBook
         }
 
         /** @var iterable<array{routeros_device_id: string, ip_address: string, interface_name: string}> $rows */
-        $rows = $this->fetchTable('RouterosDeviceIps')->find()
+        $rows = $this->fetchTable('RouterosDeviceIps')->unhydratedFind()
             ->select([
                 'routeros_device_id' => 'RouterosDeviceIps.routeros_device_id',
                 'ip_address' => 'RouterosDeviceIps.ip_address',
@@ -305,17 +305,15 @@ final class AddressBook
                 'masklen(RouterosDeviceIps.ip_address) = 32',
             ])
             ->orderBy(['RouterosDeviceIps.ip_address' => 'ASC'])
-            ->disableHydration()
             ->all();
 
         /** @var array<string, true> $withLoopback */
-        $withLoopback = $this->fetchTable('RouterosDeviceInterfaces')->find()
+        $withLoopback = $this->fetchTable('RouterosDeviceInterfaces')->unhydratedFind()
             ->select(['routeros_device_id'])
             ->where([
                 'RouterosDeviceInterfaces.routeros_device_id IN' => $routerosDeviceIds,
                 'RouterosDeviceInterfaces.name IN' => $interfaces,
             ])
-            ->disableHydration()
             ->all()
             ->combine('routeros_device_id', fn(): bool => true)
             ->toArray();
@@ -359,9 +357,8 @@ final class AddressBook
         $customerNumbers = [];
         $contractNumbers = [];
         /** @var iterable<array{customer_number: string|null, contract_number: string|null}> $contacts */
-        $contacts = $this->fetchTable('AccessPointContacts')->find()
+        $contacts = $this->fetchTable('AccessPointContacts')->unhydratedFind()
             ->select(['customer_number', 'contract_number'])
-            ->disableHydration()
             ->all();
         foreach ($contacts as $contact) {
             $customerNumbers[trim((string)$contact['customer_number'])] = true;

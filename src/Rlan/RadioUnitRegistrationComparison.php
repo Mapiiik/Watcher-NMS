@@ -203,23 +203,34 @@ final class RadioUnitRegistrationComparison
      */
     public function query(array $conditions = []): SelectQuery
     {
-        $radioUnits = $this->fetchTable(RadioUnitsTable::class);
-
         /** @var \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query */
-        $query = $radioUnits
-            ->find()
-            ->contain([
-                'AccessPoints',
-                // The other place a unit may be recorded at, reached through to the coordinates.
-                'CustomerConnections' => [
-                    'CustomerPoints',
-                ],
-                'AntennaTypes',
-                'RadioLinks',
-                'RadioUnitTypes' => [
-                    'RadioUnitBands',
-                ],
-            ]);
+        $query = $this->fetchTable(RadioUnitsTable::class)->find();
+
+        return $this->buildComparison($query, $conditions);
+    }
+
+    /**
+     * Put the comparison into a query, whether it reads entities or arrays.
+     *
+     * @template TRow of \Cake\Datasource\EntityInterface|array<string, mixed>
+     * @param \Cake\ORM\Query\SelectQuery<TRow> $query The query to put it into.
+     * @param array<mixed> $conditions What to narrow it down to.
+     * @return \Cake\ORM\Query\SelectQuery<TRow>
+     */
+    private function buildComparison(SelectQuery $query, array $conditions): SelectQuery
+    {
+        $query->contain([
+            'AccessPoints',
+            // The other place a unit may be recorded at, reached through to the coordinates.
+            'CustomerConnections' => [
+                'CustomerPoints',
+            ],
+            'AntennaTypes',
+            'RadioLinks',
+            'RadioUnitTypes' => [
+                'RadioUnitBands',
+            ],
+        ]);
 
         // Only the units of a band that says its units are registered. Written against the type
         // rather than as a join, because this needs no correlation and a join here could not name
@@ -277,7 +288,10 @@ final class RadioUnitRegistrationComparison
      */
     public function summary(array $conditions = []): array
     {
-        $query = $this->query($conditions);
+        $query = $this->buildComparison(
+            $this->fetchTable(RadioUnitsTable::class)->unhydratedFind(),
+            $conditions,
+        );
 
         $checks = $this->checks($query) + ['registration_check' => $this->registrationCheck($query)];
 
@@ -285,7 +299,6 @@ final class RadioUnitRegistrationComparison
         $rows = $query
             ->disableAutoFields()
             ->select($checks, true)
-            ->disableHydration()
             ->all();
 
         $summary = array_fill_keys(array_keys($checks), []);
@@ -302,7 +315,7 @@ final class RadioUnitRegistrationComparison
     /**
      * The condition that keeps only the units something disagrees about.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     public function differences(SelectQuery $query): ExpressionInterface
@@ -325,7 +338,7 @@ final class RadioUnitRegistrationComparison
      * The units that ought to have been registered and were not, or were registered under
      * something nobody wrote down - which from here look the same and are worth the same look.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     public function notRegistered(SelectQuery $query): ExpressionInterface
@@ -341,7 +354,7 @@ final class RadioUnitRegistrationComparison
      * identifier the regulator goes by. It is the list of what is left to write down, so a unit
      * holding another address is not on it: that one is among the differences.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     public function foundWithoutTheAddress(SelectQuery $query): ExpressionInterface
@@ -352,7 +365,7 @@ final class RadioUnitRegistrationComparison
     /**
      * The verdict of each checked field, keyed by the name the listing reads it under.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build them for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build them for.
      * @return array<string, \Cake\Database\ExpressionInterface>
      */
     private function checks(SelectQuery $query): array
@@ -385,7 +398,7 @@ final class RadioUnitRegistrationComparison
     /**
      * Whether nothing in the register was found to answer for the unit.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function hasNoStation(SelectQuery $query): ExpressionInterface
@@ -499,7 +512,7 @@ final class RadioUnitRegistrationComparison
     /**
      * How the station was found, which says what is left to write down.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function registrationCheck(SelectQuery $query): ExpressionInterface
@@ -522,7 +535,7 @@ final class RadioUnitRegistrationComparison
      * not keep for a station of this kind is a statement about the register rather than a gap in
      * our own records - the bands registered by address alone have none of them.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @param string $registered The column the register keeps it in.
      * @param string $recorded The column the inventory keeps it in.
      * @return \Cake\Database\ExpressionInterface
@@ -555,7 +568,7 @@ final class RadioUnitRegistrationComparison
      * A tolerance rather than an equality: the two were measured by different people for different
      * purposes, and being a few dozen metres apart is not a station registered in the wrong place.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RadioUnit> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function coordinatesCheck(SelectQuery $query): ExpressionInterface

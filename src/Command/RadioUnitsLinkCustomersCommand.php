@@ -150,11 +150,8 @@ class RadioUnitsLinkCustomersCommand extends Command
      */
     private function connectionsCarrying(string $serialNumber): array
     {
-        /** @var \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RouterosDevice> $devices */
-        $devices = $this->fetchTable(RouterosDevicesTable::class)->find();
-
-        /** @var iterable<array<string, mixed>> $rows */
-        $rows = $devices
+        $rows = $this->fetchTable(RouterosDevicesTable::class)
+            ->unhydratedFind()
             // Compared case-insensitively: it is typed in on the unit and read over SNMP on the
             // device, and a difference of case is not a different unit.
             ->where('UPPER(RouterosDevices.serial_number) = UPPER(:serialNumber)')
@@ -162,7 +159,6 @@ class RadioUnitsLinkCustomersCommand extends Command
             ->where(['RouterosDevices.customer_connection_id IS NOT' => null])
             ->select(['customer_connection_id' => 'RouterosDevices.customer_connection_id'])
             ->distinct()
-            ->disableHydration()
             ->all();
 
         $connections = [];

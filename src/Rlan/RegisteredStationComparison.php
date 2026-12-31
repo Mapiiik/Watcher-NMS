@@ -78,11 +78,22 @@ final class RegisteredStationComparison
      */
     public function query(array $conditions = []): SelectQuery
     {
-        $rlanStations = $this->fetchTable(RlanStationsTable::class);
-
         /** @var \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RlanStation> $query */
-        $query = $rlanStations->find();
+        $query = $this->fetchTable(RlanStationsTable::class)->find();
 
+        return $this->buildComparison($query, $conditions);
+    }
+
+    /**
+     * Put the comparison into a query, whether it reads entities or arrays.
+     *
+     * @template TRow of \Cake\Datasource\EntityInterface|array<string, mixed>
+     * @param \Cake\ORM\Query\SelectQuery<TRow> $query The query to put it into.
+     * @param array<mixed> $conditions What to narrow it down to.
+     * @return \Cake\ORM\Query\SelectQuery<TRow>
+     */
+    private function buildComparison(SelectQuery $query, array $conditions): SelectQuery
+    {
         $query->leftJoin(
             ['RadioUnits' => 'radio_units'],
             [
@@ -149,13 +160,15 @@ final class RegisteredStationComparison
      */
     public function summary(array $conditions = []): array
     {
-        $query = $this->query($conditions);
+        $query = $this->buildComparison(
+            $this->fetchTable(RlanStationsTable::class)->unhydratedFind(),
+            $conditions,
+        );
 
         /** @var iterable<array<string, string>> $rows */
         $rows = $query
             ->disableAutoFields()
             ->select(['radio_unit_check' => $this->radioUnitCheck($query)], true)
-            ->disableHydration()
             ->all();
 
         $summary = [];
@@ -170,7 +183,7 @@ final class RegisteredStationComparison
     /**
      * The condition that keeps only the stations nothing records.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RlanStation> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     public function missing(SelectQuery $query): ExpressionInterface
@@ -209,7 +222,7 @@ final class RegisteredStationComparison
     /**
      * Whether anything records this station.
      *
-     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\RlanStation> $query Query to build it for.
+     * @param \Cake\ORM\Query\SelectQuery<*> $query Query to build it for.
      * @return \Cake\Database\ExpressionInterface
      */
     private function radioUnitCheck(SelectQuery $query): ExpressionInterface

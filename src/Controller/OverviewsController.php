@@ -409,7 +409,7 @@ class OverviewsController extends AppController
      */
     private function registerRead(): ?DateTime
     {
-        $query = $this->fetchTable(RlanStationsTable::class)->find();
+        $query = $this->fetchTable(RlanStationsTable::class)->unhydratedFind();
 
         // A column selected under a name of its own arrives as whatever the driver hands over,
         // which for a timestamp is a string nothing will format as a date - and, here, a string
@@ -418,7 +418,6 @@ class OverviewsController extends AppController
 
         $read = $query
             ->select(['read' => $query->func()->max('RlanStations.modified')])
-            ->disableHydration()
             ->first();
 
         $read = is_array($read) ? $read['read'] ?? null : null;
